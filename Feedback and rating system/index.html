@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cafe Pulse</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #fcf9f5; color: #1e293b; min-height: 100vh; }
+nav { background: white; border-bottom: 1px solid #ffe8d6; padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.nav-brand { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 800; font-size: 16px; color: #1e293b; text-decoration: none; }
+.nav-icon { background: #ea580c; padding: 7px 9px; border-radius: 8px; color: white; font-size: 14px; }
+.nav-links { display: flex; gap: 20px; }
+.nav-link { font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; background: none; border: none; transition: color 0.2s; }
+.nav-link:hover { color: #ea580c; }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.cart-btn { position: relative; background: none; border: none; cursor: pointer; color: #64748b; font-size: 18px; padding: 6px; }
+.cart-badge { position: absolute; top: -2px; right: -2px; background: #ea580c; color: white; font-size: 9px; font-weight: 700; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.btn-signin { font-size: 13px; font-weight: 700; color: #334155; border: 1px solid #cbd5e1; border-radius: 20px; padding: 7px 16px; background: none; cursor: pointer; transition: all 0.2s; }
+.btn-signin:hover { border-color: #ea580c; color: #ea580c; }
+.user-pill { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 20px; padding: 5px 14px; }
+.user-avatar { width: 26px; height: 26px; background: #fff7ed; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #c2410c; }
+.user-name { font-size: 13px; font-weight: 700; color: #334155; }
+.logout-btn { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 12px; margin-left: 2px; }
+.page { display: none; max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+.page.active { display: block; }
+.hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding: 24px 0 48px; }
+.hero-tag { display: inline-block; background: #fff7ed; color: #c2410c; font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 16px; }
+.hero h1 { font-size: 48px; font-weight: 900; color: #0f172a; line-height: 1.1; margin-bottom: 14px; }
+.hero h1 span { color: #ea580c; }
+.hero p { font-size: 17px; color: #64748b; margin-bottom: 28px; line-height: 1.6; }
+.hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+.hero-btn { padding: 14px 28px; border-radius: 16px; font-weight: 700; font-size: 15px; border: none; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: transform 0.2s, opacity 0.2s; }
+.hero-btn:hover { transform: translateY(-2px); opacity: 0.9; }
+.hero-btn-dark { background: #0f172a; color: white; }
+.hero-btn-orange { background: #ea580c; color: white; }
+.hero-img { border-radius: 32px; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.gallery-grid img { width: 100%; height: 200px; object-fit: cover; border-radius: 20px; border: 1px solid #f1f5f9; transition: transform 0.3s; }
+.gallery-grid img:hover { transform: scale(1.03); }
+.page-title { font-size: 32px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+.page-sub { font-size: 15px; color: #64748b; margin-bottom: 24px; }
+.cat-pills { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+.cat-pill { padding: 8px 18px; border-radius: 24px; font-size: 13px; font-weight: 700; border: 1px solid #e2e8f0; background: white; cursor: pointer; color: #64748b; transition: all 0.2s; }
+.cat-pill.active { background: #0f172a; color: white; border-color: #0f172a; }
+.menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.menu-card { background: white; border-radius: 20px; padding: 14px; border: 1px solid #f1f5f9; transition: transform 0.3s, box-shadow 0.3s; }
+.menu-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.08); }
+.menu-card img { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; }
+.menu-row { display: flex; justify-content: space-between; align-items: center; }
+.menu-name { font-size: 14px; font-weight: 700; color: #0f172a; }
+.menu-cat { font-size: 10px; background: #fff7ed; color: #c2410c; padding: 2px 8px; border-radius: 10px; font-weight: 700; text-transform: uppercase; display: inline-block; margin-top: 3px; }
+.menu-price { font-size: 14px; font-weight: 700; color: #ea580c; margin-top: 4px; }
+.add-btn { width: 36px; height: 36px; background: #0f172a; color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+.add-btn:hover { background: #ea580c; }
+.feedback-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.feedback-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.review-card { background: white; border-radius: 20px; padding: 20px; border: 1px solid #f1f5f9; transition: box-shadow 0.2s; }
+.review-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
+.stars-disp { color: #f59e0b; font-size: 15px; }
+.review-text { font-size: 14px; color: #475569; font-style: italic; margin: 10px 0 14px; line-height: 1.6; }
+.rev-tag { font-size: 11px; background: #fff7ed; color: #c2410c; padding: 3px 9px; border-radius: 10px; font-weight: 700; }
+.rev-tag2 { font-size: 11px; background: #f1f5f9; color: #64748b; padding: 3px 9px; border-radius: 10px; font-weight: 700; }
+.rev-avatar { width: 26px; height: 26px; background: #fff7ed; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #c2410c; }
+.fb-form { background: white; border-radius: 24px; padding: 32px; border: 1px solid #f1f5f9; max-width: 720px; margin: 0 auto; }
+.fb-section { border-bottom: 1px solid #f8fafc; padding-bottom: 20px; margin-bottom: 20px; }
+.fb-section:last-of-type { border-bottom: none; margin-bottom: 0; }
+.fb-q-label { font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.star-row { display: flex; justify-content: space-between; align-items: center; }
+.star-btns { display: flex; gap: 4px; }
+.star-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #ddd; line-height: 1; padding: 2px; transition: color 0.15s; }
+.star-btn.on { color: #f59e0b; }
+.option-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.opt-pill { padding: 7px 16px; border-radius: 24px; font-size: 13px; font-weight: 600; border: 1px solid #e2e8f0; cursor: pointer; color: #64748b; background: #f8fafc; transition: all 0.15s; }
+.opt-pill:hover { border-color: #94a3b8; }
+.opt-pill.selected { background: #0f172a; color: white; border-color: #0f172a; }
+.scale-row { display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.scale-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 13px; font-weight: 700; cursor: pointer; color: #64748b; transition: all 0.15s; }
+.scale-btn:hover { border-color: #ea580c; color: #ea580c; }
+.scale-btn.active { background: #ea580c; color: white; border-color: #ea580c; }
+.scale-labels { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-top: 6px; }
+.fb-textarea { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; font-size: 14px; font-family: inherit; outline: none; resize: vertical; color: #1e293b; transition: border-color 0.2s; }
+.fb-textarea:focus { border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234,88,12,0.1); }
+.progress-bar { height: 5px; background: #f1f5f9; border-radius: 3px; margin-bottom: 8px; overflow: hidden; }
+.progress-fill { height: 100%; background: #ea580c; border-radius: 3px; transition: width 0.4s; }
+.step-indicator { font-size: 12px; color: #94a3b8; margin-bottom: 20px; }
+.fb-btns { display: flex; gap: 12px; margin-top: 24px; }
+.btn-submit { flex: 2; background: #ea580c; color: white; padding: 14px; border-radius: 12px; font-weight: 700; border: none; cursor: pointer; font-size: 14px; transition: background 0.2s; }
+.btn-submit:hover { background: #c2410c; }
+.btn-cancel { flex: 1; background: none; border: 1px solid #e2e8f0; color: #64748b; padding: 14px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 14px; transition: background 0.2s; }
+.btn-cancel:hover { background: #f8fafc; }
+.cart-backdrop { position: fixed; inset: 0; z-index: 140; background: rgba(15,23,42,0.4); display: none; }
+.cart-backdrop.open { display: block; }
+.cart-panel { position: fixed; right: 0; top: 0; bottom: 0; width: 360px; background: white; z-index: 150; padding: 28px; display: flex; flex-direction: column; border-left: 1px solid #e2e8f0; transform: translateX(100%); transition: transform 0.3s; box-shadow: -4px 0 24px rgba(0,0,0,0.08); }
+.cart-panel.open { transform: translateX(0); }
+.cart-item { background: #f8fafc; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #f1f5f9; }
+.cart-item-name { font-size: 14px; font-weight: 700; color: #0f172a; }
+.cart-item-qty { font-size: 13px; color: #64748b; margin-top: 2px; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(6px); }
+.modal-overlay.open { display: flex; }
+.modal-box { background: white; border-radius: 28px; width: 100%; max-width: 420px; padding: 32px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 48px rgba(0,0,0,0.15); }
+.modal-close { position: absolute; top: 18px; right: 18px; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 20px; }
+.auth-logo-icon { background: #fff7ed; width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 24px; }
+.auth-tabs { display: flex; background: #f1f5f9; border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 24px; }
+.auth-tab { flex: 1; padding: 9px; font-size: 13px; font-weight: 700; border-radius: 9px; cursor: pointer; text-align: center; color: #94a3b8; background: none; border: none; transition: all 0.2s; }
+.auth-tab.active { background: white; color: #0f172a; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.auth-form { display: none; }
+.auth-form.active { display: block; }
+.field-label { display: block; font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; margin-left: 2px; }
+.field-wrap { margin-bottom: 16px; }
+.auth-input { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 14px; font-size: 14px; outline: none; font-family: inherit; color: #1e293b; transition: all 0.2s; }
+.auth-input:focus { border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234,88,12,0.1); }
+.pass-wrap { position: relative; }
+.pass-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #94a3b8; font-size: 14px; }
+.sbar { flex: 1; height: 4px; border-radius: 2px; background: #e2e8f0; transition: background 0.3s; }
+.auth-msg { font-size: 12px; font-weight: 600; padding: 9px 13px; border-radius: 10px; margin-top: 8px; display: none; }
+.auth-msg.error { background: #fef2f2; color: #dc2626; display: block; }
+.auth-msg.success { background: #f0fdf4; color: #16a34a; display: block; }
+.btn-primary { width: 100%; background: #0f172a; color: white; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 14px; border: none; cursor: pointer; margin-top: 18px; transition: background 0.2s; }
+.btn-primary:hover { background: #1e293b; }
+.btn-orange-full { background: #ea580c !important; }
+.btn-orange-full:hover { background: #c2410c !important; }
+.auth-switch { text-align: center; font-size: 13px; color: #64748b; margin-top: 16px; }
+.auth-switch a { color: #ea580c; font-weight: 700; cursor: pointer; }
+.receipt { background: white; border-radius: 20px 20px 0 0; padding: 28px; position: relative; }
+.receipt::after { content: ''; position: absolute; left: 0; bottom: -14px; width: 100%; height: 14px; background: linear-gradient(-45deg, white 10px, transparent 0), linear-gradient(45deg, white 10px, transparent 0); background-size: 14px 14px; }
+.receipt-icon { width: 48px; height: 48px; background: #ea580c; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; color: white; font-size: 20px; }
+.receipt-item { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: #475569; }
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: #0f172a; color: white; padding: 12px 24px; border-radius: 32px; font-size: 14px; font-weight: 700; z-index: 300; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+.toast.show { opacity: 1; }
+.order-card { background: white; border-radius: 16px; padding: 18px; border: 1px solid #f1f5f9; margin-bottom: 14px; }
+@media (max-width: 768px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-img-wrap { display: none; }
+  .menu-grid { grid-template-columns: repeat(2, 1fr); }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .feedback-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 36px; }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div style="display:flex;align-items:center;gap:24px">
+    <div class="nav-brand" onclick="showPage('home')">
+      <div class="nav-icon"><i class="fas fa-mug-hot"></i></div>
+      Cafe<span style="color:#ea580c">Pulse</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="showPage('home')">Home</button>
+      <button class="nav-link" onclick="showPage('menu')">Menu</button>
+      <button class="nav-link" onclick="showPage('gallery')">Gallery</button>
+      <button class="nav-link" onclick="showPage('feedback')">Feedback</button>
+      <button class="nav-link" id="ordersLink" style="display:none" onclick="showPage('orders')">Orders</button>
+    </div>
+  </div>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="openCart()">
+      <i class="fas fa-shopping-cart"></i>
+      <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+    </button>
+    <div id="userArea"><button class="btn-signin" onclick="openAuth('si')">Sign In</button></div>
+  </div>
+</nav>
+
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div>
+      <span class="hero-tag">Freshly Brewed</span>
+      <h1>Better Coffee,<br><span>Better Community.</span></h1>
+      <p>Rate your daily brew and earn rewards.</p>
+      <div class="hero-btns">
+        <button class="hero-btn hero-btn-dark" onclick="showPage('menu')"><i class="fas fa-list-ul"></i> Order Menu</button>
+        <button class="hero-btn hero-btn-orange" onclick="authGate('feedback-give')"><i class="fas fa-pen-fancy"></i> Give Feedback</button>
+      </div>
+    </div>
+    <div class="hero-img-wrap">
+      <img class="hero-img" src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800">
+    </div>
+  </div>
+</div>
+
+<div id="page-gallery" class="page">
+  <p class="page-title">Inside Cafe Pulse</p>
+  <p class="page-sub">A glimpse of your favorite neighborhood workspace.</p>
+  <div class="gallery-grid">
+    <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800">
+    <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800">
+    <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800">
+    <img src="https://images.unsplash.com/photo-1453614512568-c4024d13c247?auto=format&fit=crop&w=800">
+    <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=800">
+    <img src="https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=800">
+  </div>
+</div>
+
+<div id="page-menu" class="page">
+  <p class="page-title">Our Menu</p>
+  <p class="page-sub">Carefully curated beans and freshly prepared snacks.</p>
+  <div class="cat-pills">
+    <button class="cat-pill active" id="pill-all" onclick="filterMenu('all')">All Items</button>
+    <button class="cat-pill" id="pill-coffee" onclick="filterMenu('coffee')">Coffee</button>
+    <button class="cat-pill" id="pill-food" onclick="filterMenu('food')">Food</button>
+  </div>
+  <div class="menu-grid" id="menuGrid"></div>
+</div>
+
+<div id="page-feedback" class="page">
+  <div id="feedbackView">
+    <div class="feedback-header">
+      <p class="page-title" style="margin:0">Community Voice</p>
+      <button class="hero-btn hero-btn-dark" style="padding:10px 20px;font-size:13px" onclick="authGate('feedback-give')">Post Review</button>
+    </div>
+    <div class="feedback-grid" id="feedbackGrid"></div>
+  </div>
+  <div id="feedbackGive" style="display:none">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px">
+      <button onclick="showFeedbackView()" style="background:none;border:none;cursor:pointer;color:#64748b;font-size:20px"><i class="fas fa-arrow-left"></i></button>
+      <p class="page-title" style="margin:0">Share Your Experience</p>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+    <p class="step-indicator" id="stepInd">0 of 5 key questions answered</p>
+    <div class="fb-form">
+      <div class="fb-section">
+        <div class="fb-q-label">☕ Coffee quality</div>
+        <div class="star-row"><span style="font-size:13px;color:#94a3b8">How was your drink?</span><div class="star-btns" id="starsCoffee"></div></div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">🥐 Food quality</div>
+        <div class="star-row"><span style="font-size:13px;color:#94a3b8">Rate the food</span><div class="star-btns" id="starsFood"></div></div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">🤝 Staff & service</div>
+        <div class="star-row"><span style="font-size:13px;color:#94a3b8">How was the team?</span><div class="star-btns" id="starsService"></div></div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">🏡 Ambiance & comfort</div>
+        <div class="star-row"><span style="font-size:13px;color:#94a3b8">How was the vibe?</span><div class="star-btns" id="starsAmbiance"></div></div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">💰 Value for money</div>
+        <div class="star-row"><span style="font-size:13px;color:#94a3b8">Worth the price?</span><div class="star-btns" id="starsValue"></div></div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">👤 What brought you in?</div>
+        <div class="option-pills" id="visitType">
+          <span class="opt-pill" onclick="pickOpt(this,'visitType')">Work / Study</span>
+          <span class="opt-pill" onclick="pickOpt(this,'visitType')">Catch-up with friends</span>
+          <span class="opt-pill" onclick="pickOpt(this,'visitType')">Quick coffee break</span>
+          <span class="opt-pill" onclick="pickOpt(this,'visitType')">Date / special outing</span>
+          <span class="opt-pill" onclick="pickOpt(this,'visitType')">Just passing by</span>
+        </div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">⏱ Wait time for your order</div>
+        <div class="option-pills" id="waitTime">
+          <span class="opt-pill" onclick="pickOpt(this,'waitTime')">Under 5 min</span>
+          <span class="opt-pill" onclick="pickOpt(this,'waitTime')">5–10 min</span>
+          <span class="opt-pill" onclick="pickOpt(this,'waitTime')">10–20 min</span>
+          <span class="opt-pill" onclick="pickOpt(this,'waitTime')">Over 20 min</span>
+        </div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">📣 Would you recommend us? <span style="font-size:12px;font-weight:400;color:#94a3b8">(1 = not likely, 10 = very likely)</span></div>
+        <div class="scale-row" id="npsRow"></div>
+        <div class="scale-labels"><span>Not likely</span><span>Very likely</span></div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">✨ Cleanliness</div>
+        <div class="option-pills" id="cleanOpts">
+          <span class="opt-pill" onclick="pickOpt(this,'cleanOpts')">Spotless</span>
+          <span class="opt-pill" onclick="pickOpt(this,'cleanOpts')">Pretty clean</span>
+          <span class="opt-pill" onclick="pickOpt(this,'cleanOpts')">Could be better</span>
+          <span class="opt-pill" onclick="pickOpt(this,'cleanOpts')">Needs attention</span>
+        </div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">🛍 What did you have? <span style="font-size:12px;font-weight:400;color:#94a3b8">(pick all that apply)</span></div>
+        <div class="option-pills" id="orderedItems">
+          <span class="opt-pill" onclick="toggleOpt(this)">Hot coffee</span>
+          <span class="opt-pill" onclick="toggleOpt(this)">Cold brew / iced</span>
+          <span class="opt-pill" onclick="toggleOpt(this)">Matcha / tea</span>
+          <span class="opt-pill" onclick="toggleOpt(this)">Pastry / snack</span>
+          <span class="opt-pill" onclick="toggleOpt(this)">Full meal</span>
+          <span class="opt-pill" onclick="toggleOpt(this)">Just browsing</span>
+        </div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">🌟 Overall experience</div>
+        <div class="option-pills" id="overallExp">
+          <span class="opt-pill" onclick="pickOpt(this,'overallExp')">Exceptional</span>
+          <span class="opt-pill" onclick="pickOpt(this,'overallExp')">Great</span>
+          <span class="opt-pill" onclick="pickOpt(this,'overallExp')">Good</span>
+          <span class="opt-pill" onclick="pickOpt(this,'overallExp')">Average</span>
+          <span class="opt-pill" onclick="pickOpt(this,'overallExp')">Disappointing</span>
+        </div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">🔄 Will you visit again?</div>
+        <div class="option-pills" id="returnOpts">
+          <span class="opt-pill" onclick="pickOpt(this,'returnOpts')">Definitely yes</span>
+          <span class="opt-pill" onclick="pickOpt(this,'returnOpts')">Probably yes</span>
+          <span class="opt-pill" onclick="pickOpt(this,'returnOpts')">Not sure</span>
+          <span class="opt-pill" onclick="pickOpt(this,'returnOpts')">Probably not</span>
+        </div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">💬 Tell us more <span style="font-size:12px;font-weight:400;color:#94a3b8">(optional)</span></div>
+        <textarea class="fb-textarea" id="fbText" rows="4" placeholder="Anything you'd like us to know..."></textarea>
+      </div>
+      <div class="fb-section">
+        <div class="fb-q-label">📍 How did you find us?</div>
+        <div class="option-pills" id="discoverOpts">
+          <span class="opt-pill" onclick="pickOpt(this,'discoverOpts')">Google / Maps</span>
+          <span class="opt-pill" onclick="pickOpt(this,'discoverOpts')">Instagram</span>
+          <span class="opt-pill" onclick="pickOpt(this,'discoverOpts')">Word of mouth</span>
+          <span class="opt-pill" onclick="pickOpt(this,'discoverOpts')">Walked past</span>
+          <span class="opt-pill" onclick="pickOpt(this,'discoverOpts')">Regular customer</span>
+        </div>
+      </div>
+      <div class="fb-btns">
+        <button class="btn-submit" onclick="submitFeedback()">Submit Review</button>
+        <button class="btn-cancel" onclick="showFeedbackView()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-orders" class="page">
+  <p class="page-title">Order History</p>
+  <div id="ordersList" style="margin-top:18px"></div>
+</div>
+
+<div class="cart-backdrop" id="cartBackdrop" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <span style="font-size:20px;font-weight:800">Your Order</span>
+    <button onclick="closeCart()" style="background:none;border:none;cursor:pointer;color:#94a3b8;font-size:20px"><i class="fas fa-times"></i></button>
+  </div>
+  <div id="cartItems" style="flex:1;overflow-y:auto"></div>
+  <div style="border-top:1px solid #f1f5f9;padding-top:16px;margin-top:12px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+      <span style="font-size:14px;color:#64748b;font-weight:500">Total</span>
+      <span style="font-size:22px;font-weight:800" id="cartTotal">$0.00</span>
+    </div>
+    <button onclick="placeOrder()" style="width:100%;background:#ea580c;color:white;padding:14px;border-radius:12px;font-weight:700;font-size:15px;border:none;cursor:pointer;">Place Order</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="authModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeAuth()"><i class="fas fa-times"></i></button>
+    <div style="text-align:center;margin-bottom:22px">
+      <div class="auth-logo-icon">☕</div>
+      <strong style="font-size:18px;color:#0f172a">CafePulse</strong>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabSI" onclick="switchTab('SI')">Sign In</button>
+      <button class="auth-tab" id="tabCA" onclick="switchTab('CA')">Create Account</button>
+    </div>
+    <div class="auth-form active" id="formSI">
+      <div class="field-wrap"><label class="field-label">Email Address</label><input class="auth-input" type="email" id="siEmail" placeholder="name@example.com"></div>
+      <div class="field-wrap"><label class="field-label">Password</label>
+        <div class="pass-wrap"><input class="auth-input" type="password" id="siPass" placeholder="••••••••" style="padding-right:40px"><button class="pass-toggle" onclick="togglePass('siPass',this)"><i class="fas fa-eye"></i></button></div>
+      </div>
+      <div class="auth-msg" id="siMsg"></div>
+      <button class="btn-primary" onclick="doSignIn()">Sign In</button>
+      <p class="auth-switch">No account? <a onclick="switchTab('CA')">Create one free</a></p>
+    </div>
+    <div class="auth-form" id="formCA">
+      <div class="field-wrap"><label class="field-label">Full Name</label><input class="auth-input" type="text" id="caName" placeholder="John Doe"></div>
+      <div class="field-wrap"><label class="field-label">Email Address</label><input class="auth-input" type="email" id="caEmail" placeholder="name@example.com"></div>
+      <div class="field-wrap"><label class="field-label">Password</label>
+        <div class="pass-wrap"><input class="auth-input" type="password" id="caPass" placeholder="Min. 6 characters" oninput="strengthCheck(this.value)" style="padding-right:40px"><button class="pass-toggle" onclick="togglePass('caPass',this)"><i class="fas fa-eye"></i></button></div>
+        <div style="display:flex;gap:5px;margin-top:8px"><div class="sbar" id="sb1"></div><div class="sbar" id="sb2"></div><div class="sbar" id="sb3"></div></div>
+        <div style="font-size:12px;margin-top:4px;color:#94a3b8" id="sLabel"></div>
+      </div>
+      <div class="field-wrap"><label class="field-label">Confirm Password</label><input class="auth-input" type="password" id="caConf" placeholder="••••••••"></div>
+      <div class="auth-msg" id="caMsg"></div>
+      <button class="btn-primary btn-orange-full" onclick="doCreateAccount()">Create Account</button>
+      <p class="auth-switch">Already have an account? <a onclick="switchTab('SI')">Sign In</a></p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="receiptModal">
+  <div style="width:100%;max-width:360px">
+    <div class="receipt" style="box-shadow:0 8px 32px rgba(0,0,0,0.12)">
+      <div style="text-align:center;border-bottom:2px dashed #e2e8f0;padding-bottom:20px;margin-bottom:20px">
+        <div class="receipt-icon"><i class="fas fa-check"></i></div>
+        <strong style="font-size:20px;color:#0f172a">Order Confirmed!</strong>
+        <p style="font-size:12px;color:#94a3b8;margin-top:5px" id="rOrderId">Order #---</p>
+      </div>
+      <div id="rItems"></div>
+      <div style="border-top:2px dashed #e2e8f0;padding-top:16px;margin-top:10px;display:flex;justify-content:space-between;font-weight:800;font-size:16px">
+        <span>Total Paid</span><span style="color:#ea580c" id="rTotal">$0.00</span>
+      </div>
+      <p style="font-size:11px;text-align:center;color:#94a3b8;margin-top:20px;text-transform:uppercase;letter-spacing:0.1em">Thank you for visiting Cafe Pulse!</p>
+    </div>
+    <button class="btn-primary" style="margin-top:28px;border-radius:14px" onclick="closeReceipt()">Back to Home</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+const API_URL = 'http://localhost:8080/api';
+const TOKEN_KEY = 'cp_token';
+const SESSION_KEY = 'cp_session';
+
+let currentUser = null;
+let cart = [];
+let pendingNav = null;
+let menuItems = [];
+const starFields = { coffee:0, food:0, service:0, ambiance:0, value:0 };
+let npsVal = 0;
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  const s = localStorage.getItem(SESSION_KEY);
+  if (s) loginUser(JSON.parse(s), false);
+  loadMenuFromAPI();
+  loadFeedbackFromAPI();
+  buildStars('starsCoffee','coffee');
+  buildStars('starsFood','food');
+  buildStars('starsService','service');
+  buildStars('starsAmbiance','ambiance');
+  buildStars('starsValue','value');
+  buildNPS();
+});
+
+// ─── API HELPERS ──────────────────────────────────────────────────────────────
+function getToken(){ return localStorage.getItem(TOKEN_KEY); }
+
+async function apiFetch(path, options = {}) {
+  const token = getToken();
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(API_URL + path, { ...options, headers });
+  const data = await res.json();
+  return { ok: res.ok, status: res.status, data };
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+async function doSignIn() {
+  const email = document.getElementById('siEmail').value.trim();
+  const pass  = document.getElementById('siPass').value;
+  if (!email || !pass) return showMsg('siMsg', 'Please fill in all fields.', 'error');
+
+  try {
+    showMsg('siMsg', 'Signing in...', 'success');
+    const { ok, data } = await apiFetch('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password: pass })
+    });
+    if (!ok) return showMsg('siMsg', data.error || 'Login failed', 'error');
+    localStorage.setItem(TOKEN_KEY, data.token);
+    loginUser(data.user, true);
+    toast('Welcome back, ' + data.user.name + '! ☕');
+  } catch(e) {
+    showMsg('siMsg', 'Cannot connect to server. Is it running?', 'error');
+  }
+}
+
+async function doCreateAccount() {
+  const name  = document.getElementById('caName').value.trim();
+  const email = document.getElementById('caEmail').value.trim();
+  const pass  = document.getElementById('caPass').value;
+  const conf  = document.getElementById('caConf').value;
+
+  if (!name || !email || !pass || !conf) return showMsg('caMsg', 'Please fill in all fields.', 'error');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg('caMsg', 'Please enter a valid email.', 'error');
+  if (pass.length < 6) return showMsg('caMsg', 'Password must be at least 6 characters.', 'error');
+  if (pass !== conf) return showMsg('caMsg', 'Passwords do not match.', 'error');
+
+  try {
+    showMsg('caMsg', 'Creating account...', 'success');
+    const { ok, data } = await apiFetch('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password: pass })
+    });
+    if (!ok) return showMsg('caMsg', data.error || 'Registration failed', 'error');
+    localStorage.setItem(TOKEN_KEY, data.token);
+    showMsg('caMsg', 'Account created! Signing you in...', 'success');
+    setTimeout(() => { loginUser(data.user, true); toast('Welcome to CafePulse, ' + data.user.name + '! ☕'); }, 900);
+  } catch(e) {
+    showMsg('caMsg', 'Cannot connect to server. Is it running?', 'error');
+  }
+}
+
+function loginUser(user, save) {
+  currentUser = user;
+  if (save) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  document.getElementById('userArea').innerHTML = `
+    <div class="user-pill">
+      <div class="user-avatar">${user.name.charAt(0).toUpperCase()}</div>
+      <span class="user-name">${user.name}</span>
+      <button class="logout-btn" onclick="doLogout()" title="Sign out"><i class="fas fa-sign-out-alt"></i></button>
+    </div>`;
+  document.getElementById('ordersLink').style.display = 'inline';
+  closeAuth();
+}
+
+function doLogout() {
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(TOKEN_KEY);
+  location.reload();
+}
+
+// ─── MENU ─────────────────────────────────────────────────────────────────────
+async function loadMenuFromAPI() {
+  try {
+    const { ok, data } = await apiFetch('/menu');
+    if (ok && data.length) {
+      menuItems = data.map(i => ({ ...i, cat: i.category }));
+    } else {
+      menuItems = getFallbackMenu();
+    }
+  } catch(e) {
+    menuItems = getFallbackMenu();
+  }
+  renderMenu('all');
+}
+
+function getFallbackMenu() {
+  return [
+    {id:1,name:'Vanilla Latte',price:4.5,cat:'coffee',category:'coffee',image_url:'https://images.unsplash.com/photo-1541167760496-162955ed8a9f?auto=format&fit=crop&w=500'},
+    {id:2,name:'Avocado Toast',price:9.0,cat:'food',category:'food',image_url:'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=500'},
+    {id:3,name:'Cold Brew',price:5.0,cat:'coffee',category:'coffee',image_url:'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=500'},
+    {id:4,name:'Acai Bowl',price:12.0,cat:'food',category:'food',image_url:'https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=500'},
+    {id:5,name:'Cappuccino',price:4.0,cat:'coffee',category:'coffee',image_url:'https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=500'},
+    {id:6,name:'Caramel Macchiato',price:5.5,cat:'coffee',category:'coffee',image_url:'https://images.unsplash.com/photo-1485808191679-5f63bb3fd8c7?auto=format&fit=crop&w=500'},
+    {id:7,name:'Espresso Shot',price:2.5,cat:'coffee',category:'coffee',image_url:'https://images.unsplash.com/photo-1510707577719-5d6878021d47?auto=format&fit=crop&w=500'},
+    {id:8,name:'Blueberry Muffin',price:3.5,cat:'food',category:'food',image_url:'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?auto=format&fit=crop&w=500'},
+    {id:9,name:'Ham & Cheese Croissant',price:6.5,cat:'food',category:'food',image_url:'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=500'},
+    {id:10,name:'Matcha Latte',price:5.0,cat:'coffee',category:'coffee',image_url:'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=500'},
+    {id:11,name:'Greek Yogurt Parfait',price:7.5,cat:'food',category:'food',image_url:'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=500'},
+    {id:12,name:'Flat White',price:4.25,cat:'coffee',category:'coffee',image_url:'https://images.unsplash.com/photo-1577968897866-be502595846f?auto=format&fit=crop&w=500'}
+  ];
+}
+
+function renderMenu(cat) {
+  const items = cat === 'all' ? menuItems : menuItems.filter(i => i.cat === cat || i.category === cat);
+  document.getElementById('menuGrid').innerHTML = items.map(i => `
+    <div class="menu-card">
+      <img src="${i.image_url || i.img}" onerror="this.src='https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=500'">
+      <div class="menu-row">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="menu-name">${i.name}</span>
+            <span class="menu-cat">${i.category || i.cat}</span>
+          </div>
+          <div class="menu-price">$${parseFloat(i.price).toFixed(2)}</div>
+        </div>
+        <button class="add-btn" onclick="addToCart(${i.id})"><i class="fas fa-plus"></i></button>
+      </div>
+    </div>`).join('');
+}
+
+function filterMenu(cat) {
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  document.getElementById('pill-' + cat).classList.add('active');
+  renderMenu(cat);
+}
+
+// ─── CART ─────────────────────────────────────────────────────────────────────
+function addToCart(id) {
+  const item = menuItems.find(m => m.id === id);
+  const ex = cart.find(c => c.id === id);
+  if (ex) ex.qty++; else cart.push({ ...item, qty: 1 });
+  updateCartBadge();
+  toast('Added ' + item.name + '!');
+}
+
+function updateCartBadge() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  const b = document.getElementById('cartBadge');
+  b.textContent = count;
+  b.style.display = count ? 'flex' : 'none';
+}
+
+function openCart() {
+  let total = 0;
+  document.getElementById('cartItems').innerHTML = cart.length
+    ? cart.map(i => {
+        total += parseFloat(i.price) * i.qty;
+        return `<div class="cart-item">
+          <div><div class="cart-item-name">${i.name}</div><div class="cart-item-qty">Qty: ${i.qty}</div></div>
+          <span style="font-size:14px;font-weight:700">$${(parseFloat(i.price) * i.qty).toFixed(2)}</span>
+        </div>`;
+      }).join('')
+    : '<p style="text-align:center;color:#94a3b8;margin-top:60px;font-size:14px">Your cart is empty</p>';
+  document.getElementById('cartTotal').textContent = '$' + total.toFixed(2);
+  document.getElementById('cartPanel').classList.add('open');
+  document.getElementById('cartBackdrop').classList.add('open');
+}
+
+function closeCart() {
+  document.getElementById('cartPanel').classList.remove('open');
+  document.getElementById('cartBackdrop').classList.remove('open');
+}
+
+async function placeOrder() {
+  if (!cart.length) return toast('Cart is empty!');
+  if (!currentUser) { closeCart(); openAuth('si'); return; }
+
+  try {
+    const items = cart.map(i => ({ id: i.id, quantity: i.qty }));
+    const { ok, data } = await apiFetch('/orders', {
+      method: 'POST',
+      body: JSON.stringify({ items })
+    });
+
+    if (!ok) return toast(data.error || 'Order failed');
+
+    document.getElementById('rOrderId').textContent = 'Order #' + data.order.order_ref;
+    document.getElementById('rTotal').textContent = '$' + parseFloat(data.order.total).toFixed(2);
+    document.getElementById('rItems').innerHTML = cart.map(i =>
+      `<div class="receipt-item"><span>${i.qty}x ${i.name}</span><span style="font-weight:600">$${(parseFloat(i.price)*i.qty).toFixed(2)}</span></div>`
+    ).join('');
+
+    cart = [];
+    updateCartBadge();
+    closeCart();
+    document.getElementById('receiptModal').classList.add('open');
+
+  } catch(e) {
+    toast('Cannot connect to server.');
+  }
+}
+
+function closeReceipt() {
+  document.getElementById('receiptModal').classList.remove('open');
+  showPage('home');
+}
+
+// ─── FEEDBACK ─────────────────────────────────────────────────────────────────
+async function loadFeedbackFromAPI() {
+  try {
+    const { ok, data } = await apiFetch('/feedback');
+    if (ok && data.length) {
+      renderFeedbackCards(data);
+      return;
+    }
+  } catch(e) {}
+  renderFeedbackCards(getSampleReviews());
+}
+
+function getSampleReviews() {
+  return [
+    { user_name:'Alex Rivera', comment:'The Oat Milk Honey Latte is a game changer. Perfect for getting work done.', rating_coffee:5, visit_type:'Work / Study', wait_time:'5–10 min', overall_exp:'Exceptional', created_at: new Date(Date.now()-86400000).toISOString() },
+    { user_name:'Sarah Chen', comment:'Staff are always so friendly, even during the morning rush. Loved the sourdough toast.', rating_coffee:4, visit_type:'Catch-up with friends', wait_time:'Under 5 min', overall_exp:'Great', created_at: new Date(Date.now()-172800000).toISOString() },
+    { user_name:'Ravi Mehta', comment:'Ambiance is unmatched. The cold brew here is genuinely the best I have had.', rating_coffee:5, visit_type:'Quick coffee break', wait_time:'Under 5 min', overall_exp:'Exceptional', created_at: new Date(Date.now()-432000000).toISOString() },
+    { user_name:'Priya Nair', comment:'Good coffee but the wait was a bit long. Will definitely come back for the croissants.', rating_coffee:3, visit_type:'Just passing by', wait_time:'10–20 min', overall_exp:'Good', created_at: new Date(Date.now()-604800000).toISOString() }
+  ];
+}
+
+function renderFeedbackCards(reviews) {
+  document.getElementById('feedbackGrid').innerHTML = reviews.map(r => {
+    const stars = r.rating_coffee || 3;
+    const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : r.date || '';
+    return `
+      <div class="review-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span class="stars-disp">${'★'.repeat(stars)}${'☆'.repeat(5-stars)}</span>
+          <span style="font-size:11px;background:#f1f5f9;color:#334155;padding:3px 9px;border-radius:10px;font-weight:700">${r.overall_exp || 'Good'}</span>
+        </div>
+        <p class="review-text">"${r.comment}"</p>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">
+          <span class="rev-tag">${r.visit_type || 'Visit'}</span>
+          <span class="rev-tag2">Wait: ${r.wait_time || 'N/A'}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f8fafc;padding-top:12px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="rev-avatar">${(r.user_name||'U').charAt(0)}</div>
+            <span style="font-size:13px;font-weight:700">${r.user_name || 'Anonymous'}</span>
+          </div>
+          <span style="font-size:12px;color:#94a3b8">${date}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function submitFeedback() {
+  if (!Object.values(starFields).some(v => v > 0)) return toast('Please rate at least one category.');
+
+  const payload = {
+    rating_coffee:   starFields.coffee   || null,
+    rating_food:     starFields.food     || null,
+    rating_service:  starFields.service  || null,
+    rating_ambiance: starFields.ambiance || null,
+    rating_value:    starFields.value    || null,
+    nps_score:       npsVal              || null,
+    visit_type:      document.querySelector('#visitType .selected')?.textContent   || null,
+    wait_time:       document.querySelector('#waitTime .selected')?.textContent    || null,
+    cleanliness:     document.querySelector('#cleanOpts .selected')?.textContent   || null,
+    items_ordered:   [...document.querySelectorAll('#orderedItems .selected')].map(e=>e.textContent).join(',') || null,
+    overall_exp:     document.querySelector('#overallExp .selected')?.textContent  || null,
+    will_return:     document.querySelector('#returnOpts .selected')?.textContent  || null,
+    comment:         document.getElementById('fbText').value || null,
+    discovered_via:  document.querySelector('#discoverOpts .selected')?.textContent || null
+  };
+
+  try {
+    const { ok, data } = await apiFetch('/feedback', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    if (!ok) return toast(data.error || 'Submission failed');
+    toast('Review submitted! Thank you ⭐');
+    showFeedbackView();
+    loadFeedbackFromAPI();
+  } catch(e) {
+    toast('Cannot connect to server.');
+  }
+}
+
+// ─── ORDERS ───────────────────────────────────────────────────────────────────
+async function renderOrders() {
+  const list = document.getElementById('ordersList');
+  list.innerHTML = '<p style="color:#94a3b8;font-size:14px">Loading orders...</p>';
+
+  try {
+    const { ok, data } = await apiFetch('/orders');
+    if (!ok || !data.length) {
+      list.innerHTML = '<p style="color:#94a3b8;font-size:15px">No orders yet.</p>';
+      return;
+    }
+    list.innerHTML = data.map(o => `
+      <div class="order-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+          <strong style="font-size:15px">Order #${o.order_ref}</strong>
+          <span style="font-size:12px;color:#94a3b8">${new Date(o.created_at).toLocaleString()}</span>
+        </div>
+        ${(o.items||[]).map(i => `
+          <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px;color:#475569">
+            <span>${i.quantity}x ${i.name}</span>
+            <span>$${(parseFloat(i.price)*i.quantity).toFixed(2)}</span>
+          </div>`).join('')}
+        <div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid #f1f5f9;font-weight:800;font-size:15px">
+          <span>Total</span><span style="color:#ea580c">$${parseFloat(o.total).toFixed(2)}</span>
+        </div>
+      </div>`).join('');
+  } catch(e) {
+    list.innerHTML = '<p style="color:#94a3b8;font-size:15px">Could not load orders.</p>';
+  }
+}
+
+// ─── UI HELPERS ───────────────────────────────────────────────────────────────
+function buildStars(cid, field) {
+  document.getElementById(cid).innerHTML = [1,2,3,4,5].map(n =>
+    `<button class="star-btn" onclick="setStar('${field}',${n})">★</button>`
+  ).join('');
+}
+function setStar(field, n) {
+  starFields[field] = n;
+  const cid = 'stars' + field.charAt(0).toUpperCase() + field.slice(1);
+  document.querySelectorAll('#' + cid + ' .star-btn').forEach((b,i) => b.classList.toggle('on', i < n));
+  updateProgress();
+}
+function buildNPS() {
+  document.getElementById('npsRow').innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n =>
+    `<button class="scale-btn" onclick="setNPS(${n})">${n}</button>`
+  ).join('');
+}
+function setNPS(n) {
+  npsVal = n;
+  document.querySelectorAll('#npsRow .scale-btn').forEach((b,i) => b.classList.toggle('active', i < n));
+  updateProgress();
+}
+function pickOpt(el, gid) {
+  document.querySelectorAll('#' + gid + ' .opt-pill').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  updateProgress();
+}
+function toggleOpt(el) { el.classList.toggle('selected'); }
+function updateProgress() {
+  const filled = [
+    Object.values(starFields).some(v => v > 0) ? 1 : 0,
+    npsVal > 0 ? 1 : 0,
+    document.querySelector('#visitType .selected') ? 1 : 0,
+    document.querySelector('#waitTime .selected') ? 1 : 0,
+    document.querySelector('#overallExp .selected') ? 1 : 0
+  ].reduce((a,b) => a+b, 0);
+  document.getElementById('progFill').style.width = (filled/5*100) + '%';
+  document.getElementById('stepInd').textContent = filled + ' of 5 key questions answered';
+}
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (p === 'feedback') { showFeedbackView(); loadFeedbackFromAPI(); }
+  if (p === 'orders') renderOrders();
+}
+function openAuth(tab) {
+  document.getElementById('authModal').classList.add('open');
+  switchTab(tab === 'si' ? 'SI' : 'CA');
+  clearMsgs();
+}
+function closeAuth() {
+  document.getElementById('authModal').classList.remove('open');
+  if (pendingNav) { const n = pendingNav; pendingNav = null; if (currentUser) doNav(n); }
+}
+function authGate(nav) { if (currentUser) doNav(nav); else { pendingNav = nav; openAuth('si'); } }
+function doNav(nav) { if (nav === 'feedback-give') { showPage('feedback'); showFeedbackGive(); } }
+function switchTab(t) {
+  ['SI','CA'].forEach(x => {
+    document.getElementById('tab' + x).classList.toggle('active', x === t);
+    document.getElementById('form' + x).classList.toggle('active', x === t);
+  });
+  clearMsgs();
+}
+function clearMsgs() {
+  ['siMsg','caMsg'].forEach(id => { const e = document.getElementById(id); e.className = 'auth-msg'; e.textContent = ''; });
+}
+function showMsg(id, msg, type) { const e = document.getElementById(id); e.className = 'auth-msg ' + type; e.textContent = msg; }
+function togglePass(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  inp.type = inp.type === 'text' ? 'password' : 'text';
+  btn.innerHTML = inp.type === 'text' ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+}
+function strengthCheck(v) {
+  const bars = [document.getElementById('sb1'), document.getElementById('sb2'), document.getElementById('sb3')];
+  bars.forEach(b => b.style.background = '#e2e8f0');
+  const lbl = document.getElementById('sLabel');
+  if (!v) { lbl.textContent = ''; return; }
+  let s = 0;
+  if (v.length >= 6) s++;
+  if (v.length >= 10) s++;
+  if (/[A-Z]/.test(v) && /[0-9!@#$%^&*]/.test(v)) s++;
+  const c = ['#ef4444','#f59e0b','#22c55e'], l = ['Weak','Fair','Strong'];
+  for (let i = 0; i < s; i++) bars[i].style.background = c[s-1];
+  lbl.textContent = l[s-1] || ''; lbl.style.color = c[s-1] || '#94a3b8';
+}
+function showFeedbackView() {
+  document.getElementById('feedbackView').style.display = 'block';
+  document.getElementById('feedbackGive').style.display = 'none';
+}
+function showFeedbackGive() {
+  document.getElementById('feedbackView').style.display = 'none';
+  document.getElementById('feedbackGive').style.display = 'block';
+  resetForm();
+}
+function resetForm() {
+  Object.keys(starFields).forEach(k => starFields[k] = 0);
+  npsVal = 0;
+  ['starsCoffee','starsFood','starsService','starsAmbiance','starsValue'].forEach(id =>
+    document.querySelectorAll('#' + id + ' .star-btn').forEach(b => b.classList.remove('on')));
+  document.querySelectorAll('#npsRow .scale-btn').forEach(b => b.classList.remove('active'));
+  ['visitType','waitTime','cleanOpts','overallExp','returnOpts','discoverOpts','orderedItems'].forEach(id =>
+    document.querySelectorAll('#' + id + ' .opt-pill').forEach(p => p.classList.remove('selected')));
+  document.getElementById('fbText').value = '';
+  updateProgress();
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
